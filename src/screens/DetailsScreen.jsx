@@ -3,15 +3,32 @@ import { View, Text, Image, ScrollView, StyleSheet, Alert } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Button from '../components/Button';
 import RatingStars from '../components/RatingStars';
-import { useMovies } from '../context/MoviesContext';
+import { getMovieById, deleteMovie } from '../api/moviesApi';
 import { useAuth } from '../context/AuthContext';
 import { COLORS, SIZES } from '../theme/colors';
+import { useEffect, useState } from 'react';
+
+const formatDuration = (minutes) => {
+  const h = Math.floor(minutes / 60);
+  const m = minutes % 60;
+  return h > 0 ? `${h}h ${m}min` : `${m}min`;
+};
 
 export default function DetailsScreen({ route, navigation }) {
   const { movieId } = route.params;
-  const { getMovieById, deleteMovie } = useMovies();
+
   const { isAuthenticated } = useAuth();
-  const movie = getMovieById(movieId);
+
+  const [movie, setMovie] = useState(null);
+
+  useEffect(() => {
+    const fetchMovie = async () => {
+      const fetchedMovie = await getMovieById(movieId);
+      setMovie(fetchedMovie);
+    };
+
+    fetchMovie();
+  }, [movieId]);
 
   if (!movie) {
     return (
@@ -38,16 +55,18 @@ export default function DetailsScreen({ route, navigation }) {
   return (
     <SafeAreaView style={styles.safe}>
       <ScrollView contentContainerStyle={styles.container}>
-        <Image source={{ uri: movie.posterUrl }} style={styles.poster} />
+        <Image source={{ uri: movie.image }} style={styles.poster} />
         <Text style={styles.title}>{movie.title}</Text>
 
         <View style={styles.metaRow}>
           <View style={styles.genrePill}>
             <Text style={styles.genrePillText}>{movie.genre}</Text>
           </View>
-          <Text style={styles.yearText}>{movie.year}</Text>
+          <Text style={styles.yearText}>{movie.release_year}</Text>
         </View>
         <Text style={styles.director}>Director: {movie.director}</Text>
+
+        <Text style={styles.duration}>Duration: {formatDuration(movie.duration_minutes)}</Text>
 
         <RatingStars rating={movie.rating} size={20} />
         <Text style={styles.description}>{movie.description}</Text>
@@ -77,6 +96,11 @@ const styles = StyleSheet.create({
     borderRadius: SIZES.radius,
     backgroundColor: COLORS.surface,
     marginBottom: 16,
+  },
+  duration: {
+    color: COLORS.textSecondary,
+    fontSize: 14,
+    marginBottom: 14,
   },
   title: { fontSize: 24, fontWeight: '800', color: COLORS.text, marginBottom: 10 },
   metaRow: { flexDirection: 'row', alignItems: 'center', marginBottom: 10 },

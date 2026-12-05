@@ -1,36 +1,51 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { View, FlatList, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import InputField from '../components/InputField';
 import MovieComponent from '../components/MovieComponent';
-import { useMovies } from '../context/MoviesContext';
 import { useAuth } from '../context/AuthContext';
 import { COLORS, SIZES } from '../theme/colors';
+import { getMovies } from '../api/moviesApi';
 
 export default function CatalogScreen({ navigation }) {
-  const { movies } = useMovies();
   const { isAuthenticated } = useAuth();
-  const [query, setQuery] = useState('');
+  const [movies, setMovies] = useState([]);
 
-  const filtered = useMemo(
-    () => movies.filter((m) => m.title.toLowerCase().includes(query.toLowerCase())),
-    [movies, query]
-  );
+  useEffect(() => {
+    let active = true;
+
+    async function loadMovies() {
+      try {
+        const data = await getMovies();
+        if (active) {
+          setMovies(data);
+        }
+      } catch (err) {
+        console.error('Failed to fetch movies:', err);
+      }
+    }
+
+    loadMovies();
+
+    return () => {
+      active = false;
+    };
+  }, []);
 
   return (
     <SafeAreaView style={styles.safe}>
-      <View style={styles.header}>
+      {/* <View style={styles.header}>
         <InputField
           placeholder="Search for a movie..."
           value={query}
           onChangeText={setQuery}
           containerStyle={{ marginBottom: 0 }}
         />
-      </View>
+      </View> */}
 
       <FlatList
-        data={filtered}
+        data={movies}
         keyExtractor={(item) => item.id}
         numColumns={2}
         columnWrapperStyle={{ justifyContent: 'space-between' }}

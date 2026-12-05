@@ -22,7 +22,6 @@ export default function HomeScreen({ navigation }) {
         const data = await getMovies();
         if (active) {
           setMovies(data);
-          console.log('Movies from data:', data);
         }
       } catch (err) {
         console.error('Failed to fetch movies:', err);

@@ -4,7 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { COLORS } from '../theme/colors';
 
 export default function RatingStars({ rating, size = 16 }) {
-  const stars = Math.round(rating / 2); // рейтинг 0-10 -> 0-5 звезди
+  const stars = Math.round(rating / 2);
 
   return (
     <View style={styles.row}>

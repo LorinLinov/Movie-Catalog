@@ -7,10 +7,11 @@ export default function MovieComponent({ movie, onPress, variant = 'grid' }) {
   const { width } = useWindowDimensions();
   const cardWidth = (width - SIZES.padding * 3) / 2;
 
+
   if (variant === 'horizontal') {
     return (
       <TouchableOpacity style={styles.hCard} activeOpacity={0.85} onPress={onPress}>
-        <Image source={{ uri: movie.posterUrl }} style={styles.hImage} />
+        <Image source={{ uri: movie.image }} style={styles.hImage} />
         <Text style={styles.hTitle} numberOfLines={1}>
           {movie.title}
         </Text>
@@ -24,7 +25,7 @@ export default function MovieComponent({ movie, onPress, variant = 'grid' }) {
   return (
     <TouchableOpacity style={[styles.gridCardWrapper, { width: cardWidth }]} activeOpacity={0.85} onPress={onPress}>
       <View style={styles.gridCard}>
-        <Image source={{ uri: movie.posterUrl }} style={[styles.gridImage, { height: cardWidth * 1.4 }]} />
+        <Image source={{ uri: movie.image }} style={[styles.gridImage, { height: cardWidth * 1.4 }]} />
         <View style={styles.gridInfo}>
           <Text style={styles.gridTitle} numberOfLines={2}>
             {movie.title}
@@ -33,7 +34,7 @@ export default function MovieComponent({ movie, onPress, variant = 'grid' }) {
             <View style={styles.genrePill}>
               <Text style={styles.genrePillText}>{movie.genre}</Text>
             </View>
-            <Text style={styles.yearText}>{movie.year}</Text>
+            <Text style={styles.yearText}>{movie.release_year}</Text>
           </View>
           <RatingStars rating={movie.rating} size={12} />
         </View>
@@ -91,6 +92,11 @@ const styles = StyleSheet.create({
   yearText: {
     color: COLORS.textSecondary,
     fontSize: 12,
+  },
+  duration: {
+    color: COLORS.textSecondary,
+    fontSize: 14,
+    marginBottom: 14,
   },
   hCard: {
     width: 130,
