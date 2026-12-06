@@ -5,7 +5,6 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import Button from '../components/Button';
 import MovieComponent from '../components/MovieComponent';
 import { useAuth } from '../context/AuthContext';
-import { useMovies } from '../context/MoviesContext';
 import { COLORS, SIZES } from '../theme/colors';
 import { getMovies } from '../api/moviesApi';
 
@@ -45,7 +44,7 @@ export default function HomeScreen({ navigation }) {
 
         <Text style={styles.sectionTitle}>Recommended</Text>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.featuredRow}>
-          {movies.slice(0, 5).map((movie) => (
+          {movies.sort((a, b) => b.rating - a.rating).slice(0, 5).map((movie) => (
             <MovieComponent
               key={movie.id}
               movie={movie}
