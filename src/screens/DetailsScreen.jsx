@@ -16,6 +16,7 @@ const formatDuration = (minutes) => {
 
 export default function DetailsScreen({ route, navigation }) {
   const { movieId } = route.params;
+  const { user } = useAuth();
 
   const { isAuthenticated } = useAuth();
 
@@ -44,8 +45,8 @@ export default function DetailsScreen({ route, navigation }) {
       {
         text: 'Delete',
         style: 'destructive',
-        onPress: () => {
-          deleteMovie(movie.id);
+        onPress: async () => {
+          await deleteMovie(movie.id);
           navigation.navigate('Catalog');
         },
       },
@@ -71,7 +72,7 @@ export default function DetailsScreen({ route, navigation }) {
         <RatingStars rating={movie.rating} size={20} />
         <Text style={styles.description}>{movie.description}</Text>
 
-        {isAuthenticated && (
+        {isAuthenticated && movie.owner_Id === user.id && (
           <View style={styles.actions}>
             <Button
               title="Edit"

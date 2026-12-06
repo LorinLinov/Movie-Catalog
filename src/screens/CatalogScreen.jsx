@@ -51,7 +51,10 @@ export default function CatalogScreen({ navigation }) {
         columnWrapperStyle={{ justifyContent: 'space-between' }}
         contentContainerStyle={styles.list}
         renderItem={({ item }) => (
-          <MovieComponent movie={item} onPress={() => navigation.navigate('Details', { movieId: item.id })} />
+          <MovieComponent
+            movie={item}
+            onPress={() => navigation.navigate('Details', { movieId: item.id })}
+          />
         )}
         ListEmptyComponent={<Text style={styles.emptyText}>No movies found.</Text>}
       />

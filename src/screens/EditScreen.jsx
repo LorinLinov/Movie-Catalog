@@ -10,15 +10,20 @@ import { COLORS, SIZES } from '../theme/colors';
 export default function EditScreen({ route, navigation }) {
   const { movieId } = route.params;
   const { isAuthenticated } = useAuth();
-  const [movie, setMovie] = useState(null);
+  const [newMovie, setNewMovie] = useState();
+  const [error, setError] = useState('');
 
   useEffect(() => {
     const fetchMovie = async () => {
       const fetchedMovie = await getMovieById(movieId);
-      setMovie(fetchedMovie);
+      fetchedMovie.release_year = fetchedMovie.release_year.toString();
+      fetchedMovie.rating = fetchedMovie.rating.toString();
+      setNewMovie(fetchedMovie);
     };
     fetchMovie();
   }, [movieId]);
+
+  console.log('Fetched movie:', newMovie);
 
   useEffect(() => {
     if (!isAuthenticated) {
@@ -26,16 +31,14 @@ export default function EditScreen({ route, navigation }) {
     }
   }, [isAuthenticated]);
 
-  const [title, setTitle] = useState(movie?.title || '');
-  const [year, setYear] = useState(String(movie?.year || ''));
-  const [genre, setGenre] = useState(movie?.genre || '');
-  const [director, setDirector] = useState(movie?.director || '');
-  const [rating, setRating] = useState(String(movie?.rating || ''));
-  const [description, setDescription] = useState(movie?.description || '');
-  const [posterUrl, setPosterUrl] = useState(movie?.image || '');
-  const [error, setError] = useState('');
+  const changeHandler = (name, value) => {
+    setNewMovie((prevMovie) => ({
+      ...prevMovie,
+      [name]: value
+    }));
+  }
 
-  if (!movie) {
+  if (!newMovie) {
     return (
       <SafeAreaView style={styles.safe}>
         <Text style={styles.title}>Movie not found.</Text>
@@ -43,22 +46,22 @@ export default function EditScreen({ route, navigation }) {
     );
   }
 
-  const handleSave = () => {
-    const trimmedTitle = title.trim();
-    if (!trimmedTitle || !genre.trim() || !year.trim()) {
+  const handleSave = async () => {
+    const trimmedTitle = newMovie?.title?.trim();
+    if (!trimmedTitle || !newMovie?.genre?.trim() || !newMovie?.release_year?.trim()) {
       setError('Please fill in at least title, genre and year.');
       return;
     }
-    updateMovie(movie.id, {
+    await updateMovie(newMovie.id, {
       title: trimmedTitle,
-      year: Number(year) || movie.year,
-      genre: genre.trim(),
-      director: director.trim(),
-      rating: Number(rating) || 0,
-      description: description.trim(),
-      image: posterUrl.trim() || movie.image,
+      release_year: Number(newMovie.release_year) || newMovie.release_year,
+      genre: newMovie.genre.trim(),
+      director: newMovie.director.trim(),
+      rating: Number(newMovie.rating) || 0,
+      description: newMovie.description.trim(),
+      image: newMovie.image.trim() || newMovie.image,
     });
-    navigation.navigate('Details', { movieId: movie.id });
+    navigation.navigate('Details', { movieId: newMovie.id });
   };
 
   return (
@@ -66,20 +69,20 @@ export default function EditScreen({ route, navigation }) {
       <ScrollView contentContainerStyle={styles.container}>
         <Text style={styles.title}>Edit Movie</Text>
 
-        <InputField label="Title *" value={title} onChangeText={setTitle} />
-        <InputField label="Year *" value={year} onChangeText={setYear} keyboardType="number-pad" />
-        <InputField label="Genre *" value={genre} onChangeText={setGenre} />
-        <InputField label="Director" value={director} onChangeText={setDirector} />
-        <InputField label="Rating (0-10)" value={rating} onChangeText={setRating} keyboardType="decimal-pad" />
+        <InputField label="Title *" value={newMovie?.title || ''} onChangeText={(value) => changeHandler('title', value)} />
+        <InputField label="Year *" value={newMovie?.release_year || ''} onChangeText={(value) => changeHandler('release_year', value)} keyboardType="number-pad" />
+        <InputField label="Genre *" value={newMovie?.genre || ''} onChangeText={(value) => changeHandler('genre', value)} />
+        <InputField label="Director" value={newMovie?.director || ''} onChangeText={(value) => changeHandler('director', value)} />
+        <InputField label="Rating (0-10)" value={newMovie?.rating || ''} onChangeText={(value) => changeHandler('rating', value)} keyboardType="decimal-pad" />
         <InputField
           label="Description"
-          value={description}
-          onChangeText={setDescription}
+          value={newMovie?.description || ''}
+          onChangeText={(value) => changeHandler('description', value)}
           multiline
           numberOfLines={4}
           style={{ height: 100, textAlignVertical: 'top' }}
         />
-        <InputField label="URL on poster" value={posterUrl} onChangeText={setPosterUrl} error={error} />
+        <InputField label="URL on poster" value={newMovie?.image || ''} onChangeText={(value) => changeHandler('image', value)} error={error} />
 
         <Button title="Save Changes" onPress={handleSave} style={{ marginTop: 12 }} />
       </ScrollView>

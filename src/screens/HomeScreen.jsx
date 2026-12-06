@@ -49,7 +49,12 @@ export default function HomeScreen({ navigation }) {
               key={movie.id}
               movie={movie}
               variant="horizontal"
-              onPress={() => navigation.navigate('Details', { movieId: movie.id })}
+              onPress={() =>
+                navigation.navigate('CatalogTab', {
+                  screen: 'Details',
+                  params: { movieId: movie.id },
+                })
+              }
             />
           ))}
         </ScrollView>
