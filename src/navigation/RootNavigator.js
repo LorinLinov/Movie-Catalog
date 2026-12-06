@@ -40,21 +40,28 @@
 
 import { NavigationContainer } from '@react-navigation/native';
 import { ActivityIndicator, View } from 'react-native';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../hooks/useAuth';
 import AuthNavigator from './AuthNavigator';
 import MainTabs from './MainTabs';
 import { COLORS } from '../theme/colors';
 
 export default function RootNavigator() {
-  const { session, isLoading } = useAuth();
 
-  if (isLoading) {
-    return (
-      <View style={{ flex: 1, backgroundColor: COLORS.background, alignItems: 'center', justifyContent: 'center' }}>
-        <ActivityIndicator size="large" color={COLORS.primary} />
-      </View>
-    );
-  }
+  const { isAuthenticated } = useAuth();
+  console.log('isAuthenticated:', isAuthenticated);
 
-  return <NavigationContainer>{session ? <MainTabs /> : <AuthNavigator />}</NavigationContainer>;
+  // if (isLoading) {
+  //   return (
+  //     <View style={{ flex: 1, backgroundColor: COLORS.background, alignItems: 'center', justifyContent: 'center' }}>
+  //       <ActivityIndicator size="large" color={COLORS.primary} />
+  //     </View>
+  //   );
+  // }
+
+  return (
+    <NavigationContainer>
+      {isAuthenticated ? <MainTabs /> : <AuthNavigator />}
+    </NavigationContainer>
+  );
+
 }

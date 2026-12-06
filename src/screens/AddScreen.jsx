@@ -4,7 +4,7 @@ import { createMovie } from '../api/moviesApi';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import InputField from '../components/InputField';
 import Button from '../components/Button';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../hooks/useAuth';
 import { COLORS, SIZES } from '../theme/colors';
 
 export default function AddScreen({ navigation }) {

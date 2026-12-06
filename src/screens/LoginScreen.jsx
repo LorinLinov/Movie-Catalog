@@ -10,7 +10,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import InputField from '../components/InputField';
 import Button from '../components/Button';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../hooks/useAuth';
 import { COLORS, SIZES } from '../theme/colors';
 
 export default function LoginScreen({ navigation }) {
@@ -19,13 +19,13 @@ export default function LoginScreen({ navigation }) {
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
 
-  const handleLogin = () => {
-    const result = login(email, password);
+  const handleLogin = async () => {
+    const result = await login(email, password);
     if (!result.success) {
       setError(result.message);
       return;
     }
-    navigation.navigate('Home');
+
   };
 
   return (

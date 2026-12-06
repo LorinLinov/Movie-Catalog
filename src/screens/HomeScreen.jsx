@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Button from '../components/Button';
 import MovieComponent from '../components/MovieComponent';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../hooks/useAuth';
 import { COLORS, SIZES } from '../theme/colors';
 import { getMovies } from '../api/moviesApi';
 
@@ -36,7 +36,7 @@ export default function HomeScreen({ navigation }) {
 
   return (
     <SafeAreaView style={styles.safe}>
-      <ScrollView contentContainerStyle={styles.container}>
+      <View contentContainerStyle={styles.container}>
         <Text style={styles.logo}>🎬 Movie Catalog</Text>
         <Text style={styles.subtitle}>
           {isAuthenticated ? `Hello, ${user.name}!` : 'Discover your favorite movies'}
@@ -54,7 +54,7 @@ export default function HomeScreen({ navigation }) {
           ))}
         </ScrollView>
 
-        <Button title="View Catalog" onPress={() => navigation.navigate('Catalog')} />
+        <Button title="View Catalog" onPress={() => navigation.navigate('CatalogTab')} />
         <View style={{ height: 12 }} />
 
         {isAuthenticated ? (
@@ -66,7 +66,7 @@ export default function HomeScreen({ navigation }) {
             <Button title="Register" variant="outline" onPress={() => navigation.navigate('Register')} />
           </>
         )}
-      </ScrollView>
+      </View>
     </SafeAreaView>
   );
 }

@@ -2,7 +2,6 @@ import axios from 'axios';
 
 const SUPABASE_URL = process.env.EXPO_PUBLIC_API_URL;
 const SUPABASE_KEY = process.env.EXPO_PUBLIC_API_KEY;
-const SUPABASE_JWT = process.env.EXPO_PUBLIC_API_JWT;
 
 const commonHeaders = {
   "apikey": SUPABASE_KEY,

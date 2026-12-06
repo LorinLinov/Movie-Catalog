@@ -10,7 +10,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import InputField from '../components/InputField';
 import Button from '../components/Button';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../hooks/useAuth';
 import { COLORS, SIZES } from '../theme/colors';
 
 export default function RegisterScreen({ navigation }) {
@@ -21,17 +21,16 @@ export default function RegisterScreen({ navigation }) {
   const [confirmPassword, setConfirmPassword] = useState('');
   const [error, setError] = useState('');
 
-  const handleRegister = () => {
+  const handleRegister = async () => {
     if (password !== confirmPassword) {
       setError('Passwords do not match.');
       return;
     }
-    const result = register(name, email, password);
+    const result = await register(name, email, password);
     if (!result.success) {
       setError(result.message);
       return;
     }
-    navigation.navigate('Home');
   };
 
   return (

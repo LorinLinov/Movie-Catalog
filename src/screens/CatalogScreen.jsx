@@ -4,7 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import InputField from '../components/InputField';
 import MovieComponent from '../components/MovieComponent';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../hooks/useAuth';
 import { COLORS, SIZES } from '../theme/colors';
 import { getMovies } from '../api/moviesApi';
 
@@ -56,11 +56,11 @@ export default function CatalogScreen({ navigation }) {
         ListEmptyComponent={<Text style={styles.emptyText}>No movies found.</Text>}
       />
 
-      {isAuthenticated && (
+      {/* {isAuthenticated && (
         <TouchableOpacity style={styles.fab} activeOpacity={0.85} onPress={() => navigation.navigate('Add')}>
           <Ionicons name="add" size={28} color={COLORS.background} />
         </TouchableOpacity>
-      )}
+      )} */}
     </SafeAreaView>
   );
 }
