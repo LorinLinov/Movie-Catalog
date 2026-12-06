@@ -48,7 +48,6 @@ import { COLORS } from '../theme/colors';
 export default function RootNavigator() {
 
   const { isAuthenticated } = useAuth();
-  console.log('isAuthenticated:', isAuthenticated);
 
   // if (isLoading) {
   //   return (

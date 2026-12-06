@@ -4,7 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import Button from '../components/Button';
 import RatingStars from '../components/RatingStars';
 import { getMovieById, deleteMovie } from '../api/moviesApi';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../hooks/useAuth';
 import { COLORS, SIZES } from '../theme/colors';
 import { useEffect, useState } from 'react';
 
