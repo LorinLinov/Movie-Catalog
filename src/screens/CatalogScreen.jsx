@@ -3,7 +3,6 @@ import { FlatList, Text, StyleSheet, TouchableOpacity, RefreshControl, ActivityI
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect } from '@react-navigation/native';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import InputField from '../components/InputField';
 import MovieComponent from '../components/MovieComponent';
 import { useAuth } from '../hooks/useAuth';
 import { COLORS, SIZES } from '../theme/colors';

@@ -1,4 +1,3 @@
-import React from 'react';
 import { View, Text, Image, ScrollView, StyleSheet, Alert, ActivityIndicator } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Button from '../components/Button';

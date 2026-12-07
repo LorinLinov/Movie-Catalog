@@ -1,7 +1,7 @@
 {
   "expo": {
     "name": "Movie-Catalog-Lorin-Linov",
-    "slug": "Movie-Catalog-Lorin-Linov",
+    "slug": "movie-catalog",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -16,7 +16,11 @@
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png",
         "softwareKeyboardLayoutMode": "resize"
-      }
+      },
+      "permissions": [
+        "android.permission.RECORD_AUDIO"
+      ],
+      "package": "com.lorin_linov.MovieCatalogLorinLinov"
     },
     "web": {
       "favicon": "./assets/favicon.png"
@@ -37,6 +41,12 @@
           }
         }
       ]
-    ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "166cea5f-135d-4cda-aae1-39e8c31f80c4"
+      }
+    },
+    "owner": "lorin_linov"
   }
 }

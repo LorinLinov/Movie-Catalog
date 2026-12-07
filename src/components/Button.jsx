@@ -1,11 +1,11 @@
-import React from 'react';
+
 import { TouchableOpacity, Text, StyleSheet, ActivityIndicator } from 'react-native';
 import { COLORS, SIZES } from '../theme/colors';
 
 export default function Button({
   title,
   onPress,
-  variant = 'primary', // 'primary' | 'outline' | 'danger'
+  variant = 'primary', 
   loading = false,
   disabled = false,
   style,

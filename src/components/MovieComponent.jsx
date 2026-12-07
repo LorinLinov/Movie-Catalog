@@ -1,4 +1,3 @@
-import React from 'react';
 import { View, Text, Image, TouchableOpacity, StyleSheet, useWindowDimensions } from 'react-native';
 import { COLORS, SIZES } from '../theme/colors';
 import RatingStars from './RatingStars';

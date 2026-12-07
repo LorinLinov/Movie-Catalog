@@ -8,7 +8,6 @@ const login = async (email, password) => {
     });
     return { success: true, data: response.data };
     } catch (error) {
-    console.log('LOGIN ERROR:', error.response?.status, error.response?.data || error.message);
     return { success: false, message: error.response?.data?.msg || 'Invalid email or password.' };
   }
 };
@@ -20,8 +19,6 @@ const register = async (name, email, password) => {
       password,
       data:{name}
     });
-
-    console.log('REGISTER RESPONSE:', response.data);
 
     return { success: true, data: response.data };
   } catch (error) {
