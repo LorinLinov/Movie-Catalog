@@ -31,7 +31,7 @@ export function AuthProvider({ children }) {
 
         try {
             const response = await authApi.register(name, email, password);
-            setUser(response.data);
+            setUser(response.data.user ?? response.data);
             return { success: true };
         } catch (error) {
             return { success: false, message: error.message };

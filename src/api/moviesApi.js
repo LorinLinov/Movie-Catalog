@@ -10,6 +10,11 @@ export const getMovieById = async (id) => {
   return response.data[0];
 }
 
+export const getMoviesByOwner = async (ownerId) => {
+  const response = await api.get(`/movies?owner_Id=eq.${ownerId}`);
+  return response.data;
+}
+
 export const createMovie = async (movie) => {
   const response = await api.post('/movies', movie);
   return response.data;

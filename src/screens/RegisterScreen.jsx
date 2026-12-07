@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState, useRef } from 'react';
 import {
   Text,
   StyleSheet,
@@ -19,7 +19,14 @@ export default function RegisterScreen({ navigation }) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
+  const scrollRef = useRef(null);
   const [error, setError] = useState('');
+
+  const scrollToBottom = (yOffset) => {
+    setTimeout(() => {
+      scrollRef.current?.scrollTo({ y: yOffset, animated: true });
+    }, 150);
+  };
 
   const handleRegister = async () => {
     if (password !== confirmPassword) {
@@ -35,8 +42,8 @@ export default function RegisterScreen({ navigation }) {
 
   return (
     <SafeAreaView style={styles.safe}>
-      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
-        <ScrollView contentContainerStyle={styles.container}>
+      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={{ flex: 1 }}>
+        <ScrollView ref={scrollRef} contentContainerStyle={styles.container}>
           <Text style={styles.title}>Create Account 🎬</Text>
 
           <InputField label="Name" placeholder="John Doe" value={name} onChangeText={setName} />
@@ -54,6 +61,7 @@ export default function RegisterScreen({ navigation }) {
             secureTextEntry
             value={password}
             onChangeText={setPassword}
+            onFocus={() => scrollToBottom(260)}
           />
           <InputField
             label="Confirm Password"
@@ -61,6 +69,7 @@ export default function RegisterScreen({ navigation }) {
             secureTextEntry
             value={confirmPassword}
             onChangeText={setConfirmPassword}
+            onFocus={() => scrollToBottom(340)}
             error={error}
           />
 

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState, useRef } from 'react';
 import {
   Text,
   StyleSheet,
@@ -17,7 +17,14 @@ export default function LoginScreen({ navigation }) {
   const { login } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const scrollRef = useRef(null);
   const [error, setError] = useState('');
+
+  const scrollToBottom = (yOffset) => {
+    setTimeout(() => {
+      scrollRef.current?.scrollTo({ y: yOffset, animated: true });
+    }, 150);
+  };
 
   const handleLogin = async () => {
     const result = await login(email, password);
@@ -30,8 +37,8 @@ export default function LoginScreen({ navigation }) {
 
   return (
     <SafeAreaView style={styles.safe}>
-      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
-        <ScrollView contentContainerStyle={styles.container}>
+      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={{ flex: 1 }}>
+        <ScrollView ref={scrollRef} contentContainerStyle={styles.container}>
           <Text style={styles.title}>Welcome back 👋</Text>
 
           <InputField
@@ -48,6 +55,7 @@ export default function LoginScreen({ navigation }) {
             secureTextEntry
             value={password}
             onChangeText={setPassword}
+            onFocus={() => scrollToBottom(260)}
             error={error}
           />
 

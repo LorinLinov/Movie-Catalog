@@ -16,12 +16,13 @@ const login = async (email, password) => {
 const register = async (name, email, password) => {
   try {
     const response = await auth.post('/signup', {
-      name,
       email,
-      password
+      password,
+      data:{name}
     });
 
-    console.log('Registration response:', response.data);
+    console.log('REGISTER RESPONSE:', response.data);
+
     return { success: true, data: response.data };
   } catch (error) {
     return { success: false, message: 'Registration failed.' };

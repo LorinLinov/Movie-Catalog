@@ -9,7 +9,7 @@ import { COLORS, SIZES } from '../theme/colors';
 import { getMovies } from '../api/moviesApi';
 
 export default function HomeScreen({ navigation }) {
-  const { user, isAuthenticated, logout } = useAuth();
+  const { user, isAuthenticated } = useAuth();
 
   const [movies, setMovies] = useState([]);
 
@@ -39,7 +39,7 @@ export default function HomeScreen({ navigation }) {
       <View contentContainerStyle={styles.container}>
         <Text style={styles.logo}>🎬 Movie Catalog</Text>
         <Text style={styles.subtitle}>
-          {isAuthenticated ? `Hello, ${user.name}!` : 'Discover your favorite movies'}
+          {isAuthenticated ? `Hello, ${user?.user_metadata?.name || 'User'}!` : 'Discover your favorite movies'}
         </Text>
 
         <Text style={styles.sectionTitle}>Recommended</Text>
@@ -62,15 +62,6 @@ export default function HomeScreen({ navigation }) {
         <Button title="View Catalog" onPress={() => navigation.navigate('CatalogTab')} />
         <View style={{ height: 12 }} />
 
-        {isAuthenticated ? (
-          <Button title="Logout" variant="outline" onPress={logout} />
-        ) : (
-          <>
-            <Button title="Login" variant="outline" onPress={() => navigation.navigate('Login')} />
-            <View style={{ height: 12 }} />
-            <Button title="Register" variant="outline" onPress={() => navigation.navigate('Register')} />
-          </>
-        )}
       </View>
     </SafeAreaView>
   );

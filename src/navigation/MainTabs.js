@@ -3,10 +3,11 @@ import { Ionicons } from '@expo/vector-icons';
 import HomeScreen from '../screens/HomeScreen';
 import MovieNavigator from './MovieNavigator';
 import AddScreen from '../screens/AddScreen';
+import ProfileScreen from '../screens/ProfileScreen';
 import { COLORS } from '../theme/colors';
 
 const Tab = createBottomTabNavigator();
-const ICONS = { HomeTab: 'home', CatalogTab: 'film', AddTab: 'add' };
+const ICONS = { HomeTab: 'home', CatalogTab: 'film', AddTab: 'add', ProfileTab: 'person' };
 
 export default function MainTabs() {
   return (
@@ -22,6 +23,7 @@ export default function MainTabs() {
       <Tab.Screen name="HomeTab" component={HomeScreen} options={{ title: 'Home' }} />
       <Tab.Screen name="CatalogTab" component={MovieNavigator} options={{ title: 'Catalog' }} />
       <Tab.Screen name="AddTab" component={AddScreen} options={{ title: 'Add Movie' }} />
+      <Tab.Screen name="ProfileTab" component={ProfileScreen} options={{ title: 'Profile' }} />
     </Tab.Navigator>
   );
 }
