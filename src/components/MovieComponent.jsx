@@ -7,7 +7,7 @@ export default function MovieComponent({ movie, onPress, variant = 'grid' }) {
   const { width } = useWindowDimensions();
   const cardWidth = (width - SIZES.padding * 3) / 2;
 
-
+  
   if (variant === 'horizontal') {
     return (
       <TouchableOpacity style={styles.hCard} activeOpacity={0.85} onPress={onPress}>

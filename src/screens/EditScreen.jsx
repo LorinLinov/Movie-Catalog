@@ -6,39 +6,75 @@ import {
   KeyboardAvoidingView,
   Platform,
   View,
+  Image
 } from 'react-native';
 import { updateMovie, getMovieById } from '../api/moviesApi';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import * as ImagePicker from 'expo-image-picker';
+import Slider from '@react-native-community/slider';
 import InputField from '../components/InputField';
+import SelectField from '../components/SelectField';
+import { Ionicons } from '@expo/vector-icons';
 import Button from '../components/Button';
 import { useAuth } from '../hooks/useAuth';
 import { COLORS, SIZES } from '../theme/colors';
+
+const GENRES = [
+  'Action',
+  'Adventure',
+  'Animation',
+  'Comedy',
+  'Crime',
+  'Documentary',
+  'Drama',
+  'Fantasy',
+  'Horror',
+  'Mystery',
+  'Romance',
+  'Sci-Fi',
+  'Thriller',
+];
 
 export default function EditScreen({ route, navigation }) {
   const { movieId } = route.params;
   const { isAuthenticated } = useAuth();
   const [newMovie, setNewMovie] = useState(null);
   const scrollRef = useRef(null);
+  const [image, setImage] = useState(null);
   const [error, setError] = useState('');
-
-  useEffect(() => {
-    const fetchMovie = async () => {
-      const fetchedMovie = await getMovieById(movieId);
-      setNewMovie({
-        ...fetchedMovie,
-        release_year: fetchedMovie.release_year?.toString() ?? '',
-        duration_minutes: fetchedMovie.duration_minutes?.toString() ?? '',
-        rating: fetchedMovie.rating?.toString() ?? '',
-      });
-    };
-    fetchMovie();
-  }, [movieId]);
 
   useEffect(() => {
     if (!isAuthenticated) {
       navigation.goBack();
     }
   }, [isAuthenticated]);
+
+  useEffect(() => {
+    let isActive = true;
+
+    const fetchMovie = async () => {
+      try {
+        const fetchedMovie = await getMovieById(movieId);
+        if (!isActive || !fetchedMovie) return;
+
+        setNewMovie({
+          ...fetchedMovie,
+          release_year: fetchedMovie.release_year?.toString() ?? '',
+          duration_minutes: fetchedMovie.duration_minutes?.toString() ?? '',
+          rating: Number(fetchedMovie.rating) || 0,
+        });
+        setImage(fetchedMovie.image ?? null);
+      } catch (err) {
+        console.error(err.message);
+      }
+    };
+
+    fetchMovie();
+
+    return () => {
+      isActive = false;
+    };
+  }, [movieId]);
 
   const scrollToBottom = (yOffset) => {
     setTimeout(() => {
@@ -61,6 +97,27 @@ export default function EditScreen({ route, navigation }) {
     );
   }
 
+  const pickImage = async () => {
+    const permissionResult = await ImagePicker.requestMediaLibraryPermissionsAsync();
+    if (!permissionResult.granted) {
+      Alert.alert('Permission required', 'Permission to access the media library is required.');
+      return;
+    }
+
+    let result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ['images', 'videos'],
+      allowsEditing: true,
+      aspect: [4, 3],
+      quality: 1,
+    });
+
+
+    if (!result.canceled) {
+      setImage(result.assets[0].uri);
+    }
+
+  }
+
   const handleSave = async () => {
     const trimmedTitle = newMovie?.title?.trim();
     if (!trimmedTitle || !newMovie?.genre?.trim() || !newMovie?.release_year?.trim()) {
@@ -74,7 +131,7 @@ export default function EditScreen({ route, navigation }) {
       director: newMovie.director?.trim() || '',
       rating: Number(newMovie.rating) || 0,
       description: newMovie.description?.trim() || '',
-      image: newMovie.image?.trim() || newMovie.image,
+      image: image,
     });
     navigation.navigate('Details', { movieId: newMovie.id });
   };
@@ -106,11 +163,15 @@ export default function EditScreen({ route, navigation }) {
             onChangeText={(value) => changeHandler('release_year', value)}
             keyboardType="number-pad"
           />
-          <InputField
+
+          <SelectField
             label="Genre *"
             value={newMovie?.genre || ''}
-            onChangeText={(value) => changeHandler('genre', value)}
+            options={GENRES}
+            onSelect={(value) => changeHandler('genre', value)}
+            placeholder="Select a genre..."
           />
+
           <InputField
             label="Director"
             value={newMovie?.director || ''}
@@ -123,13 +184,22 @@ export default function EditScreen({ route, navigation }) {
             keyboardType="number-pad"
             onFocus={() => scrollToBottom(180)}
           />
-          <InputField
-            label="Rating (0-10)"
-            value={newMovie?.rating || ''}
-            onChangeText={(value) => changeHandler('rating', value)}
-            keyboardType="decimal-pad"
-            onFocus={() => scrollToBottom(260)}
+
+          <Text style={styles.label}>
+            Rating: {Number(newMovie?.rating || 0).toFixed(1)} / 10
+          </Text>
+          <Slider
+            style={styles.slider}
+            minimumValue={0}
+            maximumValue={10}
+            step={0.1}
+            value={Number(newMovie?.rating) || 0}
+            onValueChange={(value) => changeHandler('rating', value)}
+            minimumTrackTintColor={COLORS.primary}
+            maximumTrackTintColor={COLORS.border}
+            thumbTintColor={COLORS.primary}
           />
+
           <InputField
             label="Description"
             value={newMovie?.description || ''}
@@ -139,13 +209,25 @@ export default function EditScreen({ route, navigation }) {
             style={{ height: 100, textAlignVertical: 'top' }}
             onFocus={() => scrollToBottom(340)}
           />
-          <InputField
-            label="URL on poster"
-            value={newMovie?.image || ''}
-            onChangeText={(value) => changeHandler('image', value)}
-            error={error}
-            onFocus={() => scrollToBottom(420)}
-          />
+
+
+          <Text style={styles.label}>Poster Image</Text>
+          <View style={styles.imageSection}>
+            {image ? (
+              <Image source={{ uri: image }} style={styles.imagePreview} />
+            ) : (
+              <View style={styles.imagePlaceholder}>
+                <Ionicons name="image-outline" size={40} color={COLORS.placeholder} />
+                <Text style={styles.imagePlaceholderText}>No image selected</Text>
+              </View>
+            )}
+            <Button
+              title={image ? 'Change Image' : 'Pick an Image'}
+              variant="outline"
+              onPress={pickImage}
+              style={{ marginTop: 12, alignSelf: 'stretch' }}
+            />
+          </View>
 
           <Button title="Save Changes" onPress={handleSave} style={{ marginTop: 12 }} />
           <View style={{ height: 180 }} />
@@ -159,4 +241,41 @@ const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: COLORS.background },
   container: { padding: SIZES.padding, paddingBottom: 48 },
   title: { fontSize: 22, fontWeight: '800', color: COLORS.text, marginBottom: 20 },
+  label: {
+    color: COLORS.textSecondary,
+    marginBottom: 6,
+    fontSize: 13,
+    fontWeight: '600',
+  },
+  slider: {
+    width: '100%',
+    height: 40,
+    marginBottom: 16,
+  },
+  imageSection: {
+    marginBottom: 16,
+    alignItems: 'center',
+  },
+  imagePreview: {
+    width: 160,
+    height: 240,
+    borderRadius: SIZES.radius,
+    backgroundColor: COLORS.surfaceLight,
+  },
+  imagePlaceholder: {
+    width: 160,
+    height: 240,
+    borderRadius: SIZES.radius,
+    backgroundColor: COLORS.surface,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    borderStyle: 'dashed',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+  },
+  imagePlaceholderText: {
+    color: COLORS.textSecondary,
+    fontSize: 13,
+  },
 });

@@ -1,6 +1,7 @@
-import React, { useState, useMemo, useEffect } from 'react';
-import { View, FlatList, Text, StyleSheet, TouchableOpacity } from 'react-native';
+import { useState, useEffect, useCallback } from 'react';
+import { FlatList, Text, StyleSheet, TouchableOpacity, RefreshControl, ActivityIndicator, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useFocusEffect } from '@react-navigation/native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import InputField from '../components/InputField';
 import MovieComponent from '../components/MovieComponent';
@@ -12,58 +13,84 @@ export default function CatalogScreen({ navigation }) {
   const { isAuthenticated } = useAuth();
   const [movies, setMovies] = useState([]);
 
-  useEffect(() => {
-    let active = true;
+  const [refreshing, setRefreshing] = useState(false);
 
-    async function loadMovies() {
-      try {
-        const data = await getMovies();
-        if (active) {
-          setMovies(data);
-        }
-      } catch (err) {
-        console.error('Failed to fetch movies:', err);
-      }
+  const [loading, setLoading] = useState(true);
+
+  const fetchMovies = useCallback(async ({ isManualRefresh = false } = {}) => {
+    if (isManualRefresh) {
+      setRefreshing(true);
     }
 
-    loadMovies();
-
-    return () => {
-      active = false;
-    };
+    try {
+      const data = await getMovies();
+      setMovies(data);
+    } catch (err) {
+      console.error('Failed to fetch movies:', err);
+    } finally {
+      if (isManualRefresh) {
+        setRefreshing(false);
+      }
+    }
   }, []);
+
+  useFocusEffect(
+    useCallback(() => {
+      let active = true;
+
+      async function loadMovies() {
+        try {
+          const data = await getMovies();
+          if (active) {
+            setMovies(data);
+          }
+        } catch (err) {
+          console.error('Failed to fetch movies:', err);
+        } finally {
+          if (active) {
+            setLoading(false);
+          }
+        }
+      }
+
+      loadMovies();
+
+      return () => {
+        active = false;
+      };
+    }, [])
+  );
 
   return (
     <SafeAreaView style={styles.safe}>
-      {/* <View style={styles.header}>
-        <InputField
-          placeholder="Search for a movie..."
-          value={query}
-          onChangeText={setQuery}
-          containerStyle={{ marginBottom: 0 }}
+      {loading ?
+        <View style={{ flex: 1, backgroundColor: COLORS.background, alignItems: 'center', justifyContent: 'center' }}>
+          <ActivityIndicator size="large" color={COLORS.primary} />
+        </View> :
+        <FlatList
+          data={movies.sort((a, b) => a.id - b.id)}
+          keyExtractor={(item) => item.id}
+          numColumns={2}
+          columnWrapperStyle={{ justifyContent: 'space-between' }}
+          contentContainerStyle={styles.list}
+          refreshControl={
+            <RefreshControl refreshing={refreshing} onRefresh={() => fetchMovies({ isManualRefresh: true })} />
+          }
+          renderItem={({ item }) => (
+            <MovieComponent
+              movie={item}
+              onPress={() => navigation.navigate('Details', { movieId: item.id })}
+            />
+          )}
+          ListEmptyComponent={<Text style={styles.emptyText}>No movies found.</Text>}
         />
-      </View> */}
-
-      <FlatList
-        data={movies}
-        keyExtractor={(item) => item.id}
-        numColumns={2}
-        columnWrapperStyle={{ justifyContent: 'space-between' }}
-        contentContainerStyle={styles.list}
-        renderItem={({ item }) => (
-          <MovieComponent
-            movie={item}
-            onPress={() => navigation.navigate('Details', { movieId: item.id })}
-          />
-        )}
-        ListEmptyComponent={<Text style={styles.emptyText}>No movies found.</Text>}
-      />
-
-      {/* {isAuthenticated && (
+      }
+      {isAuthenticated && (
         <TouchableOpacity style={styles.fab} activeOpacity={0.85} onPress={() => navigation.navigate('Add')}>
           <Ionicons name="add" size={28} color={COLORS.background} />
         </TouchableOpacity>
-      )} */}
+      )}
+
     </SafeAreaView>
   );
 }

@@ -1,6 +1,6 @@
-import React from 'react';
-import { View, Text, StyleSheet, FlatList } from 'react-native';
-import { useEffect, useState } from 'react';
+import { View, Text, StyleSheet, FlatList, RefreshControl } from 'react-native';
+import { useState, useCallback } from 'react';
+import { useFocusEffect } from '@react-navigation/native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Button from '../components/Button';
 import { useAuth } from '../hooks/useAuth';
@@ -11,29 +11,29 @@ import MovieComponent from '../components/MovieComponent';
 export default function ProfileScreen({ navigation }) {
     const { user, logout } = useAuth();
     const [ownerMovies, setOwnerMovies] = useState([]);
-    console.log("Movies for owner:", ownerMovies);
+    const [refreshing, setRefreshing] = useState(false);
 
-    useEffect(() => {
-        if (!user) {
-            navigation.goBack();
+    const fetchOwnerMovies = useCallback(async () => {
+        if (!user?.id) return;
+        try {
+            const movies = await getMoviesByOwner(user.id);
+            setOwnerMovies(movies);
+        } catch (error) {
+            console.error('Error fetching owner movies:', error);
         }
-    }, [user, navigation]);
+    }, [user?.id]);
 
-    useEffect(() => {
-        const fetchOwnerMovies = async () => {
-            try {
-                if (user?.id) {
-                    const movies = await getMoviesByOwner(user?.id);
-                    console.log('Fetched movies for owner:', movies);
-                    setOwnerMovies(movies);
-                }
-            } catch (error) {
-                console.error('Error fetching owner movies:', error);
-            }
-        };
+    const onRefresh = async () => {
+        setRefreshing(true);
+        await fetchOwnerMovies();
+        setRefreshing(false);
+    };
 
-        fetchOwnerMovies();
-    }, [user]);
+    useFocusEffect(
+        useCallback(() => {
+            fetchOwnerMovies();
+        }, [fetchOwnerMovies])
+    );
 
     const displayName = user?.user_metadata?.name || 'Your Profile';
     const initial = displayName.charAt(0).toUpperCase();
@@ -44,55 +44,60 @@ export default function ProfileScreen({ navigation }) {
 
     return (
         <SafeAreaView style={styles.safe}>
-            <View style={styles.container}>
-                <View style={styles.avatar}>
-                    <Text style={styles.avatarLetter}>{initial}</Text>
-                </View>
+            <FlatList
+                refreshControl={
+                    <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={COLORS.primary} />
+                }
+                data={ownerMovies}
+                keyExtractor={(item) => item.id}
+                numColumns={2}
+                columnWrapperStyle={{ justifyContent: 'space-between' }}
+                contentContainerStyle={styles.list}
+                ListHeaderComponent={
+                    <View style={styles.header}>
+                        <View style={styles.avatar}>
+                            <Text style={styles.avatarLetter}>{initial}</Text>
+                        </View>
+                        <Text style={styles.name}>{displayName}</Text>
+                        <Text style={styles.email}>{user?.email}</Text>
+                        {memberSince && (
+                            <View style={styles.infoRow}>
+                                <Text style={styles.infoLabel}>Member since</Text>
+                                <Text style={styles.infoValue}>{memberSince}</Text>
+                            </View>
+                        )}
 
-                <Text style={styles.name}>{displayName}</Text>
-                <Text style={styles.email}>{user?.email}</Text>
+                        <Button title="Logout" variant="outline" onPress={logout} style={{ marginTop: 24, width: '100%' }} />
 
-                {memberSince && (
-                    <View style={styles.infoRow}>
-                        <Text style={styles.infoLabel}>Member since</Text>
-                        <Text style={styles.infoValue}>{memberSince}</Text>
+                        <Text style={styles.sectionTitle}>My Movies</Text>
                     </View>
+                }
+                renderItem={({ item }) => (
+                    <MovieComponent
+                        movie={item}
+                        onPress={() =>
+                            navigation.navigate('CatalogTab', {
+                                screen: 'Details',
+                                params: { movieId: item.id },
+                            })
+                        }
+                    />
                 )}
-
-                <Button title="Logout" variant="outline" onPress={logout} style={{ marginTop: 32, width: '100%' }} />
-                {ownerMovies.length === 0 ? (
-                    <Text style={styles.noMovies}>You haven't added any movies yet.</Text>
-                ) : <FlatList
-                    data={ownerMovies}
-                    keyExtractor={(item) => item.id}
-                    numColumns={2}
-                    columnWrapperStyle={{ justifyContent: 'space-between' }}
-                    contentContainerStyle={styles.list}
-                    renderItem={({ item }) => (
-                        <MovieComponent
-                            movie={item}
-                            key={item.id}
-                            onPress={() =>
-                                navigation.navigate('CatalogTab', {
-                                    screen: 'Details',
-                                    params: { movieId: movie.id },
-                                })}
-                        />
-                    )}
-                />}
-
-            </View>
+                ListEmptyComponent={<Text style={styles.noMovies}>You haven't added any movies yet.</Text>}
+            />
         </SafeAreaView>
     );
 }
 
 const styles = StyleSheet.create({
     safe: { flex: 1, backgroundColor: COLORS.background },
-    container: {
-        flex: 1,
-        alignItems: 'center',
-        justifyContent: 'center',
+    list: {
         padding: SIZES.padding,
+        flexGrow: 1,
+    },
+    header: {
+        alignItems: 'center',
+        marginBottom: 8,
     },
     avatar: {
         width: 100,
@@ -103,10 +108,35 @@ const styles = StyleSheet.create({
         justifyContent: 'center',
         marginBottom: 16,
     },
-    avatarLetter: { fontSize: 40, fontWeight: '800', color: COLORS.background },
-    name: { fontSize: 20, fontWeight: '700', color: COLORS.text, marginBottom: 4 },
-    email: { fontSize: 14, color: COLORS.textSecondary, marginBottom: 20 },
-    list: { paddingHorizontal: SIZES.padding, paddingBottom: 100, flexGrow: 1 },
+    avatarLetter: {
+        fontSize: 40,
+        fontWeight: '800',
+        color: COLORS.background,
+    },
+    name: {
+        fontSize: 20,
+        fontWeight: '700',
+        color: COLORS.text,
+        marginBottom: 4,
+    },
+    email: {
+        fontSize: 14,
+        color: COLORS.textSecondary,
+    },
+    sectionTitle: {
+        alignSelf: 'flex-start',
+        fontSize: 18,
+        fontWeight: '700',
+        color: COLORS.text,
+        marginTop: 28,
+        marginBottom: 4,
+    },
+    noMovies: {
+        color: COLORS.textSecondary,
+        fontSize: 14,
+        textAlign: 'center',
+        marginTop: 40,
+    },
     infoRow: {
         flexDirection: 'row',
         justifyContent: 'space-between',
@@ -115,6 +145,7 @@ const styles = StyleSheet.create({
         borderRadius: SIZES.radius,
         paddingHorizontal: 16,
         paddingVertical: 12,
+        marginTop: 16,
     },
     infoLabel: { color: COLORS.textSecondary, fontSize: 14 },
     infoValue: { color: COLORS.text, fontSize: 14, fontWeight: '600' },

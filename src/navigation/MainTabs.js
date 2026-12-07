@@ -21,7 +21,20 @@ export default function MainTabs() {
       })}
     >
       <Tab.Screen name="HomeTab" component={HomeScreen} options={{ title: 'Home' }} />
-      <Tab.Screen name="CatalogTab" component={MovieNavigator} options={{ title: 'Catalog' }} />
+      <Tab.Screen
+        name="CatalogTab"
+        component={MovieNavigator}
+        options={{ title: 'Catalog', headerBackVisible: false, }}
+        listeners={({ navigation }) => ({
+          tabPress: (e) => {
+            e.preventDefault();
+
+            navigation.navigate('CatalogTab', {
+              screen: 'Catalog',
+            });
+          },
+        })}
+      />
       <Tab.Screen name="AddTab" component={AddScreen} options={{ title: 'Add Movie' }} />
       <Tab.Screen name="ProfileTab" component={ProfileScreen} options={{ title: 'Profile' }} />
     </Tab.Navigator>

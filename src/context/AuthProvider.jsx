@@ -43,8 +43,10 @@ export function AuthProvider({ children }) {
         setUser(null);
     };
 
+    const isLoading = user === null && !useSecureState.isReady;
+
     return (
-        <AuthContext.Provider value={{ user, isAuthenticated: !!user, login, register, logout }}>
+        <AuthContext.Provider value={{ user, isAuthenticated: !!user, login, register, logout, isLoading }}>
             {children}
         </AuthContext.Provider>
     );

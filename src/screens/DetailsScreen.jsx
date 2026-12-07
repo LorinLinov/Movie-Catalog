@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, Image, ScrollView, StyleSheet, Alert } from 'react-native';
+import { View, Text, Image, ScrollView, StyleSheet, Alert, ActivityIndicator } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Button from '../components/Button';
 import RatingStars from '../components/RatingStars';
@@ -22,19 +22,26 @@ export default function DetailsScreen({ route, navigation }) {
 
   const [movie, setMovie] = useState(null);
 
+  const [loading, setLoading] = useState(true);
+
   useEffect(() => {
     const fetchMovie = async () => {
-      const fetchedMovie = await getMovieById(movieId);
-      setMovie(fetchedMovie);
-    };
-
+      try {
+        const fetchedMovie = await getMovieById(movieId);
+        setMovie(fetchedMovie);
+      } catch (err) {
+        console.error('Failed to fetch movie:', err);
+      } finally {
+        setLoading(false);
+      }
+    }
     fetchMovie();
   }, [movieId]);
 
   if (!movie) {
     return (
       <SafeAreaView style={styles.safe}>
-        <Text style={styles.notFound}>The movie was not found.</Text>
+        <Text style={styles.title}>The movie was not found.</Text>
       </SafeAreaView>
     );
   }
@@ -47,7 +54,7 @@ export default function DetailsScreen({ route, navigation }) {
         style: 'destructive',
         onPress: async () => {
           await deleteMovie(movie.id);
-          navigation.navigate('Catalog');
+          navigation.navigate('Catalog', { refresh: true });
         },
       },
     ]);
@@ -55,35 +62,40 @@ export default function DetailsScreen({ route, navigation }) {
 
   return (
     <SafeAreaView style={styles.safe}>
-      <ScrollView contentContainerStyle={styles.container}>
-        <Image source={{ uri: movie.image }} style={styles.poster} />
-        <Text style={styles.title}>{movie.title}</Text>
-
-        <View style={styles.metaRow}>
-          <View style={styles.genrePill}>
-            <Text style={styles.genrePillText}>{movie.genre}</Text>
-          </View>
-          <Text style={styles.yearText}>{movie.release_year}</Text>
+      {loading ? (
+        <View style={{ flex: 1, backgroundColor: COLORS.background, alignItems: 'center', justifyContent: 'center' }}>
+          <ActivityIndicator size="large" color={COLORS.primary} />
         </View>
-        <Text style={styles.director}>Director: {movie.director}</Text>
+      ) :
+        <ScrollView contentContainerStyle={styles.container}>
+          <Image source={{ uri: movie.image }} style={styles.poster} />
+          <Text style={styles.title}>{movie.title}</Text>
 
-        <Text style={styles.duration}>Duration: {formatDuration(movie.duration_minutes)}</Text>
-
-        <RatingStars rating={movie.rating} size={20} />
-        <Text style={styles.description}>{movie.description}</Text>
-
-        {isAuthenticated && movie.owner_Id === user.id && (
-          <View style={styles.actions}>
-            <Button
-              title="Edit"
-              variant="outline"
-              style={{ flex: 1, marginRight: 8 }}
-              onPress={() => navigation.navigate('Edit', { movieId: movie.id })}
-            />
-            <Button title="Delete" variant="danger" style={{ flex: 1 }} onPress={handleDelete} />
+          <View style={styles.metaRow}>
+            <View style={styles.genrePill}>
+              <Text style={styles.genrePillText}>{movie.genre}</Text>
+            </View>
+            <Text style={styles.yearText}>{movie.release_year}</Text>
           </View>
-        )}
-      </ScrollView>
+          <Text style={styles.director}>Director: {movie.director}</Text>
+
+          <Text style={styles.duration}>Duration: {formatDuration(movie.duration_minutes)}</Text>
+
+          <RatingStars rating={movie.rating} size={20} />
+          <Text style={styles.description}>{movie.description}</Text>
+
+          {isAuthenticated && movie.owner_Id === user.id && (
+            <View style={styles.actions}>
+              <Button
+                title="Edit"
+                variant="outline"
+                style={{ flex: 1, marginRight: 8 }}
+                onPress={() => navigation.navigate('Edit', { movieId: movie.id })}
+              />
+              <Button title="Delete" variant="danger" style={{ flex: 1 }} onPress={handleDelete} />
+            </View>
+          )}
+        </ScrollView>}
     </SafeAreaView>
   );
 }
