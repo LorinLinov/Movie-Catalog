@@ -3,6 +3,7 @@
 ## Links for install
 
 [EAS Link](https://expo.dev/accounts/lorin_linov/projects/movie-catalog/builds/9d9654a1-247f-4657-a954-94e5d506bf8d)
+Link-https://expo.dev/accounts/lorin_linov/projects/movie-catalog/builds/9d9654a1-247f-4657-a954-94e5d506bf8d
 
 ## Functional Guide - Template
 
